@@ -1,4 +1,4 @@
-# Numerical Requirements from Hardware Datasheets
+# Extracting Numerical Requirements from Hardware Datasheets
 
 <p class="subtitle">Learning operating limits and their conditions<br>with a compact NLP model</p>
 
