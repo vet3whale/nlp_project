@@ -137,39 +137,80 @@
 </ul>
 <p><strong>Accuracy = correctly extracted passages / total passages</strong></p>
 <p class="small">Validation loss tracks token prediction. It is not the same as extraction accuracy.</p><aside class="notes">Source: parse_requirements and score_predictions in notebooks/02_finetuning.ipynb. Sweep normalization strips whitespace, lowercases parameter/condition text, normalizes micro-unit symbols, casts numeric values, and sorts requirements. It does not implement general unit conversion. The older evaluation cell incorrectly maps malformed outputs to an empty list and must not be used for final scoring.</aside></section>
-<section id="09-results"><h2>Selected model validation results</h2>
-<p>Learning rate <strong>9e-5</strong>, a <strong>20-epoch schedule</strong>, and the lowest-loss checkpoint at <strong>epoch 15</strong>.</p>
+<section id="09-results"><h2>Hyperparameter sweep</h2>
+<p>Seven learning rates were screened at 20 epochs, then four epoch counts were tested at the winning rate.</p>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th style="text-align: right;">Selected saved run</th>
+<th>Learning rate</th>
+<th style="text-align: right;">3e-5</th>
+<th style="text-align: right;">4e-5</th>
+<th style="text-align: right;">5e-5</th>
+<th style="text-align: right;">6e-5</th>
+<th style="text-align: right;">7e-5</th>
+<th style="text-align: right;">8e-5</th>
+<th style="text-align: right;">9e-5</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Overall accuracy</td>
-<td style="text-align: right;"><strong>23/40 (57.5%)</strong></td>
-</tr>
-<tr>
-<td>Positive accuracy</td>
-<td style="text-align: right;">17/32 (53.1%)</td>
-</tr>
-<tr>
-<td>Negative accuracy</td>
-<td style="text-align: right;">6/8 (75.0%)</td>
-</tr>
-<tr>
-<td>Invalid outputs</td>
-<td style="text-align: right;">8/40</td>
-</tr>
-<tr>
-<td>Validation loss</td>
-<td style="text-align: right;">0.1719</td>
+<td>Validation accuracy</td>
+<td style="text-align: right;">35.0%</td>
+<td style="text-align: right;">45.0%</td>
+<td style="text-align: right;">35.0%</td>
+<td style="text-align: right;">45.0%</td>
+<td style="text-align: right;"><strong>52.5%</strong></td>
+<td style="text-align: right;">30.0%</td>
+<td style="text-align: right;">32.5%</td>
 </tr>
 </tbody>
 </table>
-<p class="notice">This model is fixed for the remaining comparisons. These are validation results, not test results.</p><aside class="notes">Source: results/selected_bart_2026-11-30/validation_metrics.csv and trainer_state.json, supplied in drive-download-20261130T155945Z-1-001.zip. Checkpoint: ./sweep_runs/lr9e-05_ep20/checkpoint-255. The user selected this run on 30 November 2026. Earlier runs achieved 65% and 37.5%, but those scores belong to different checkpoints. Reloaded inference has not yet been verified. The selected checkpoint&#x27;s logs end at epoch 15 and do not establish that training stopped at epoch 15. Run-to-run variability remains a limitation.</aside></section>
+<p>Fixed at <strong>7e-5 LR</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Training epochs</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">15</th>
+<th style="text-align: right;">20</th>
+<th style="text-align: right;">25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation accuracy</td>
+<td style="text-align: right;"><strong>55.0%</strong></td>
+<td style="text-align: right;">32.5%</td>
+<td style="text-align: right;">52.5%</td>
+<td style="text-align: right;">52.5%</td>
+</tr>
+</tbody>
+</table>
+<p>Best Config was <span class="goal-highlight">LR of <strong class="goal-highlight">7e-5</strong> and <strong class="goal-highlight">10</strong> training epochs</span>, with 55.0% validation accuracy.</p><aside class="notes">Source: saved outputs in Section 11 of notebooks/02_finetuning.ipynb. The first table compares learning rates at 20 epochs. The second compares epoch counts at 7e-5. The notebook ranks runs by overall validation accuracy, then positive accuracy, then lower validation loss. The winning configuration scored 22/40 and exported sweep_runs/lr7e-05_ep10/checkpoint-170.</aside></section>
+<section id="09a-fine-tuning-effect"><h2>Effect of fine-tuning</h2>
+<p>Both models were evaluated on the same 40 validation passages.</p>
+<table>
+<thead>
+<tr>
+<th>Validation result</th>
+<th style="text-align: right;">Untuned BART</th>
+<th style="text-align: right;">Fine-tuned BART</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact-match accuracy</td>
+<td style="text-align: right;">0/40 (0%)</td>
+<td style="text-align: right;"><strong>22/40 (55.0%)</strong></td>
+</tr>
+<tr>
+<td>Invalid outputs</td>
+<td style="text-align: right;">40/40</td>
+<td style="text-align: right;"><strong>12/40</strong></td>
+</tr>
+</tbody>
+</table>
+<p class="goal-statement">Fine-tuning improved exact-match accuracy by <strong class="goal-highlight">55 percentage points</strong> on the validation set.</p><aside class="notes">Source: Notebook 03 output archive bart_validation_20261130T223631Z_637f0c.zip, comparison.csv and reload_comparison.json. The reloaded checkpoint reproduced the sweep&#x27;s overall, positive, and negative validation accuracies and invalid-output count. Invalid outputs fail JSON parsing or the required schema.</aside></section>
 <section id="10-errors"><h2>Errors and limitations</h2>
 <ul>
 <li><strong>Tokenizer limitations:</strong> Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</li>

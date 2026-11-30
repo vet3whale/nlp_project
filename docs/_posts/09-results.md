@@ -1,16 +1,18 @@
-## Selected model validation results
+## Hyperparameter sweep
 
-Learning rate **9e-5**, a **20-epoch schedule**, and the lowest-loss checkpoint at **epoch 15**.
+Seven learning rates were screened at 20 epochs, then four epoch counts were tested at the winning rate.
 
-| Metric | Selected saved run |
-|---|---:|
-| Overall accuracy | **23/40 (57.5%)** |
-| Positive accuracy | 17/32 (53.1%) |
-| Negative accuracy | 6/8 (75.0%) |
-| Invalid outputs | 8/40 |
-| Validation loss | 0.1719 |
+| Learning rate | 3e-5 | 4e-5 | 5e-5 | 6e-5 | 7e-5 | 8e-5 | 9e-5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation accuracy | 35.0% | 45.0% | 35.0% | 45.0% | **52.5%** | 30.0% | 32.5% |
 
-<p class="notice">This model is fixed for the remaining comparisons. These are validation results, not test results.</p>
+Fixed at **7e-5 LR**:
+
+| Training epochs | 10 | 15 | 20 | 25 |
+|---|---:|---:|---:|---:|
+| Validation accuracy | **55.0%** | 32.5% | 52.5% | 52.5% |
+
+<p>Best Config was <span class="goal-highlight">LR of <strong class="goal-highlight">7e-5</strong> and <strong class="goal-highlight">10</strong> training epochs</span>, with 55.0% validation accuracy.</p>
 
 <!-- notes -->
-Source: results/selected_bart_2026-11-30/validation_metrics.csv and trainer_state.json, supplied in drive-download-20261130T155945Z-1-001.zip. Checkpoint: ./sweep_runs/lr9e-05_ep20/checkpoint-255. The user selected this run on 30 November 2026. Earlier runs achieved 65% and 37.5%, but those scores belong to different checkpoints. Reloaded inference has not yet been verified. The selected checkpoint's logs end at epoch 15 and do not establish that training stopped at epoch 15. Run-to-run variability remains a limitation.
+Source: saved outputs in Section 11 of notebooks/02_finetuning.ipynb. The first table compares learning rates at 20 epochs. The second compares epoch counts at 7e-5. The notebook ranks runs by overall validation accuracy, then positive accuracy, then lower validation loss. The winning configuration scored 22/40 and exported sweep_runs/lr7e-05_ep10/checkpoint-170.
