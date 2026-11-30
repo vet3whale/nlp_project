@@ -213,7 +213,13 @@
 </tr>
 </tbody>
 </table>
-<p class="goal-statement">Fine-tuning improved exact-match accuracy by <strong class="goal-highlight">55 percentage points</strong> on the validation set.</p><aside class="notes">Results come from comparison.csv and reload_comparison.json in the Notebook 03a archive bart_oneshot_validation_20261130T225921Z_665efa.zip. The one-shot prompt included one labeled training passage. The reloaded checkpoint reproduced the sweep&#x27;s overall, positive, and negative validation accuracies and invalid-output count. Invalid outputs fail JSON parsing or the required schema.</aside></section>
+<p class="goal-statement">Fine-tuning improved exact-match accuracy by <strong class="goal-highlight">55 percentage points</strong> on the validation set.</p>
+
+<p class="small"><strong>2 Methods for Further Improvements:</strong></p>
+<ol class="small">
+  <li>Enforce the JSON schema during generation.</li>
+  <li>Add specific training examples that teach the model to extract both bounds and distinguish units from conditions.</li>
+</ol><aside class="notes">Results come from comparison.csv and reload_comparison.json in the Notebook 03a archive bart_oneshot_validation_20261130T225921Z_665efa.zip. The one-shot prompt included one labeled training passage. The reloaded checkpoint reproduced the sweep&#x27;s overall, positive, and negative validation accuracies and invalid-output count. Invalid outputs fail JSON parsing or the required schema.</aside></section>
 <section id="10-errors"><h2>Errors and limitations</h2>
 <ul>
 <li><strong>Tokenizer limitations:</strong> Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</li>
@@ -258,7 +264,7 @@
 </tr>
 <tr>
 <td>8. Baseline comparisons</td>
-<td>In progress</td>
+<td>Completed</td>
 </tr>
 <tr>
 <td>9. Final evaluation and analysis</td>
@@ -269,7 +275,7 @@
 <td>In progress</td>
 </tr>
 </tbody>
-</table><aside class="notes">Milestones follow report/report.pdf, section 8, Timeline, pages 4–5. Statuses reflect current progress: milestone 7 is complete following selection of checkpoint-255 at 57.5% validation accuracy; milestone 8 is in progress with the comparison notebook prepared but not yet evaluated. The report&#x27;s earlier statuses were In Progress and Planned respectively. The remaining milestone names and statuses follow the report. report/report.pdf is tracked in Git.</aside></section>
+</table><aside class="notes">Milestones follow section 8 of report/report.pdf (pages 4–5). Notebook 02 selected checkpoint-170 at 55% validation accuracy. Notebooks 03 and 03a completed the untuned BART comparisons on validation with zero-shot and one-shot prompts. The larger API model comparison is part of final evaluation.</aside></section>
 <section id="12-conclusion"><h2>Conclusion</h2>
 <p>In the longer term, I hope this framework could support documentation assistance within embedded-systems IDEs, helping programmers interpret hardware requirements as they write low-level code.</p><aside class="notes">Source: report/report.pdf, Problem Overview, page 1. This is a future application, not a feature implemented in the current project.</aside></section>
 </div></div>
