@@ -23,13 +23,20 @@
 <li>Limits can depend on temperature, operating mode, or supply voltage.</li>
 <li>Typical values and qualification ratings can look like requirements.</li>
 </ul>
-<p><strong>Goal:</strong> turn a selected passage into structured constraints that preserve their applicability conditions.</p><aside class="notes">Source: report/report.docx, Problem Overview and Data. Motivation comes from the author&#x27;s experience with embedded hardware. IDE integration is a potential future application, not an implemented feature.</aside></section>
+<p class="goal-statement"><strong>Turn <span class="goal-highlight">selected passage</span> to <span class="goal-highlight">structured constraints</span> that preserve their applicability conditions.</strong></p><aside class="notes">Source: report/report.docx, Problem Overview and Data. Motivation comes from the author&#x27;s experience with embedded hardware. IDE integration is a potential future application, not an implemented feature.</aside></section>
 <section id="03-question"><h2>Research question</h2>
 <blockquote>
 <p>Can task-specific fine-tuning help a compact NLP model preserve numerical limits and their conditions in unseen device documentation?</p>
 </blockquote>
-<p>The main comparison is the same compact model <strong>before and after fine-tuning</strong>.</p>
-<p>A larger API model provides a second reference point for extraction accuracy.</p><aside class="notes">Source: report/nlp project proposal.pdf and report/report.docx. Do not claim a fine-tuning improvement until untuned BART and the selected trained model have been evaluated consistently.</aside></section>
+<p class="goal-statement"><strong>Ultimate Goal:</strong> See if I can incorporate this into an embedded IDE to run in the background and make embedded software engineers’ lives easier.</p><aside class="notes">Source: report/nlp project proposal.pdf and report/report.docx. Do not claim a fine-tuning improvement until untuned BART and the selected trained model have been evaluated consistently.</aside></section>
+<section id="03a-about-model"><h2>About the model</h2>
+<p><strong>BART-base (<code>facebook/bart-base</code>)</strong> is a pretrained Transformer neural network for sequence-to-sequence tasks.</p>
+<ul>
+<li><strong>Encoder:</strong> reads the passage using context from both directions.</li>
+<li><strong>Decoder:</strong> generates the JSON requirements list one token at a time, using the encoded passage and previous output tokens.</li>
+<li><strong>Architecture:</strong> 6 encoder layers and 6 decoder layers, with approximately 139 million parameters.</li>
+</ul>
+<p class="goal-statement"><strong>Fine-tune a <span class="goal-highlight">compact general-purpose model</span> into a <span class="goal-highlight">task-specific specialist</span>.</strong></p><aside class="notes">Architecture sources: https://huggingface.co/facebook/bart-base and https://huggingface.co/docs/transformers/model_doc/bart . Local verification: results/selected_bart_2026-11-30/config.json records 6 encoder layers, 6 decoder layers, 12 attention heads per layer, and hidden size 768. notebooks/02_finetuning.ipynb records 139,420,416 parameters. The encoder is bidirectional and the decoder is autoregressive. The task generates structured text rather than assigning a single classification label.</aside></section>
 <section id="04-output"><h2>What the model extracts</h2>
 <p>Illustrative passage:</p>
 <blockquote>
@@ -117,11 +124,10 @@
 <p><strong>Input:</strong> extraction instruction plus a datasheet passage.</p>
 <p><strong>Target:</strong> annotated requirements serialized as JSON.</p>
 <ul>
-<li>Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</li>
 <li>Fine-tuned BART on 135 examples using cross-entropy loss.</li>
 <li>Selected checkpoints by validation loss and compared runs by positive accuracy and loss.</li>
 </ul><aside class="notes">Source: notebooks/02_finetuning.ipynb. BART-base passed the recorded target tokenization round-trip checks. The training pairs provide supervision for the passage-to-requirements task. Current selected model: checkpoint-255, chosen by the user for the remaining comparisons.</aside></section>
-<section id="08-metric"><h2>Extraction accuracy</h2>
+<section id="08-metric"><h2>Model evaluation</h2>
 <p>A passage is correct only when the <strong>complete predicted requirements list</strong> matches the annotation after normalization.</p>
 <ul>
 <li>Preserve parameter, operator, value, unit, and condition.</li>
@@ -166,10 +172,9 @@
 <p class="notice">This model is fixed for the remaining comparisons. These are validation results, not test results.</p><aside class="notes">Source: results/selected_bart_2026-11-30/validation_metrics.csv and trainer_state.json, supplied in drive-download-20261130T155945Z-1-001.zip. Checkpoint: ./sweep_runs/lr9e-05_ep20/checkpoint-255. The user selected this run on 30 November 2026. Earlier runs achieved 65% and 37.5%, but those scores belong to different checkpoints. Reloaded inference has not yet been verified. The selected checkpoint&#x27;s logs end at epoch 15 and do not establish that training stopped at epoch 15. Run-to-run variability remains a limitation.</aside></section>
 <section id="10-errors"><h2>Errors and limitations</h2>
 <ul>
-<li><strong>Missing bounds:</strong> some initial predictions returned only the minimum of a MIN/MAX pair.</li>
-<li><strong>False requirements:</strong> typical values and ESD ratings can trigger hallucinations.</li>
-<li><strong>Invalid JSON:</strong> malformed outputs fail extraction even when parts look plausible.</li>
-</ul><aside class="notes">Sources: notebook mismatch outputs, report/report.docx, and rerun metrics. These are observed error categories from initial inspection, not an exhaustive error breakdown of the rerun. Rerun predictions have not yet been supplied. The no-repeat-ngram restriction in the initial evaluation may have contributed to missing requirements; the sweep explicitly disables it.</aside></section>
+<li><strong>Tokenizer limitations:</strong> Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</li>
+<li><strong>Training reproducibility:</strong> Enabled deterministic cuDNN settings, disabled cuDNN benchmarking, and fixed random seeds to improve consistency across repeated runs.</li>
+</ul><aside class="notes">Source: notebooks/02_finetuning.ipynb. Runtime setup uses set_seed(SEED, deterministic=True), torch.backends.cudnn.deterministic = True, and torch.backends.cudnn.benchmark = False. run_config also resets the seed with deterministic=True and passes seed/data_seed to training arguments. The notebook includes a repeated-run accuracy check. These settings address reproducibility, but matching aggregate accuracy alone does not prove identical weights or predictions, and the code does not establish reproducibility across different hardware or software environments.</aside></section>
 <section id="11-comparison"><h2>Project milestones</h2>
 <table>
 <thead>

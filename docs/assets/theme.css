@@ -9,6 +9,9 @@ html,body,body.reveal-viewport,.reveal{background:var(--paper);color:var(--ink)}
 .reveal h2{font-size:62px}
 .reveal p{line-height:1.55;margin:24px 0;color:var(--muted)}
 .reveal strong{color:var(--ink);font-weight:600}
+.reveal .goal-statement{font-size:35px;line-height:1.45}
+.reveal .goal-highlight{color:#087e80}
+@media(prefers-color-scheme:dark){.reveal .goal-highlight{color:#5ee0d2}}
 .reveal ul,.reveal ol{display:block;margin:24px 0 24px 35px;line-height:1.55;color:var(--muted)}
 .reveal li{margin:18px 0;padding-left:5px}
 .reveal li::marker{color:var(--ink)}

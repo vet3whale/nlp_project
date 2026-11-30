@@ -6,7 +6,6 @@
 
 **Target:** annotated requirements serialized as JSON.
 
-- Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.
 - Fine-tuned BART on 135 examples using cross-entropy loss.
 - Selected checkpoints by validation loss and compared runs by positive accuracy and loss.
 

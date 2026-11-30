@@ -1,9 +1,7 @@
 ## Errors and limitations
 
-- **Missing bounds:** some initial predictions returned only the minimum of a MIN/MAX pair.
-- **False requirements:** typical values and ESD ratings can trigger hallucinations.
-- **Invalid JSON:** malformed outputs fail extraction even when parts look plausible.
-
+- **Tokenizer limitations:** Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.
+- **Training reproducibility:** Enabled deterministic cuDNN settings, disabled cuDNN benchmarking, and fixed random seeds to improve consistency across repeated runs.
 
 <!-- notes -->
-Sources: notebook mismatch outputs, report/report.docx, and rerun metrics. These are observed error categories from initial inspection, not an exhaustive error breakdown of the rerun. Rerun predictions have not yet been supplied. The no-repeat-ngram restriction in the initial evaluation may have contributed to missing requirements; the sweep explicitly disables it.
+Source: notebooks/02_finetuning.ipynb. Runtime setup uses set_seed(SEED, deterministic=True), torch.backends.cudnn.deterministic = True, and torch.backends.cudnn.benchmark = False. run_config also resets the seed with deterministic=True and passes seed/data_seed to training arguments. The notebook includes a repeated-run accuracy check. These settings address reproducibility, but matching aggregate accuracy alone does not prove identical weights or predictions, and the code does not establish reproducibility across different hardware or software environments.

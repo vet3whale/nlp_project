@@ -1,4 +1,4 @@
-## Extraction accuracy
+## Model evaluation
 
 A passage is correct only when the **complete predicted requirements list** matches the annotation after normalization.
 
