@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Karthikeyan Vetrivel">
+  <title>Numerical Requirements from Hardware Datasheets</title>
+  <link rel="stylesheet" href="assets/vendor/reveal.css">
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+<section id="01-title"><h1>Numerical Requirements from Hardware Datasheets</h1>
+<p class="subtitle">Learning operating limits and their conditions<br>with a compact NLP model</p>
+
+<p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p>
+
+<p class="subtitle small">Project progress presentation<br>Use the arrow keys to navigate</p><aside class="notes">This project examines structured extraction from datasheet passages. Results are preliminary validation results. No final test comparison is available yet.</aside></section>
+<section id="02-problem"><h2>Problem and motivation</h2>
+<p>Hardware configuration depends on numerical limits scattered across prose and tables.</p>
+<ul>
+<li>A number alone is insufficient: “at least” and “at most” imply opposite bounds.</li>
+<li>Limits can depend on temperature, operating mode, or supply voltage.</li>
+<li>Typical values and qualification ratings can look like requirements.</li>
+</ul>
+<p><strong>Goal:</strong> turn a selected passage into structured constraints that preserve their applicability conditions.</p><aside class="notes">Source: report/report.docx, Problem Overview and Data. Motivation comes from the author&#x27;s experience with embedded hardware. IDE integration is a potential future application, not an implemented feature.</aside></section>
+<section id="03-question"><h2>Research question</h2>
+<blockquote>
+<p>Can task-specific fine-tuning help a compact NLP model preserve numerical limits and their conditions in unseen device documentation?</p>
+</blockquote>
+<p>The main comparison is the same compact model <strong>before and after fine-tuning</strong>.</p>
+<p>A larger API model provides a second reference point for extraction accuracy.</p><aside class="notes">Source: report/nlp project proposal.pdf and report/report.docx. Do not claim a fine-tuning improvement until untuned BART and the selected trained model have been evaluated consistently.</aside></section>
+<section id="04-output"><h2>What the model extracts</h2>
+<p>Illustrative passage:</p>
+<blockquote>
+<p>Supply voltage must be between 1.8 V and 5.5 V at 25 °C.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Operator</th>
+<th style="text-align: right;">Value</th>
+<th>Unit</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply voltage</td>
+<td>&gt;=</td>
+<td style="text-align: right;">1.8</td>
+<td>V</td>
+<td>at 25 °C</td>
+</tr>
+<tr>
+<td>Supply voltage</td>
+<td>&lt;=</td>
+<td style="text-align: right;">5.5</td>
+<td>V</td>
+<td>at 25 °C</td>
+</tr>
+</tbody>
+</table>
+<p>The model generates a JSON list with these five fields. A range requires <strong>two requirements</strong>.</p>
+<p>A passage without a target constraint should produce <code>[]</code>.</p><aside class="notes">Illustrative example, not a measurement from a particular device. Schema: passage plus requirements; each requirement has parameter, operator, value, unit, condition. A condition is null if none is stated.</aside></section>
+<section id="05-data"><h2>Dataset and scope</h2>
+<p><strong>220 examples from 12 hardware datasheets</strong></p>
+<ul>
+<li>PyMuPDF extraction followed by selection of prose and tables.</li>
+<li>177 positive passages and 43 negative passages.</li>
+<li>Include explicit operating limits and stress bounds, preserving rating context.</li>
+<li>Exclude typical-only values, ESD qualification ratings, and nonnumeric instructions.</li>
+</ul>
+<p class="small">Annotations were checked against passages.</p><aside class="notes">Sources: data/annotation_notes.md, README.md, report/report.docx. Annotation notes record subsequent corrections still requiring final confirmation. This is passage-to-structure evaluation, not a demonstrated end-to-end raw PDF extraction system.</aside></section>
+<section id="06-splits"><h2>Evaluation on unseen families</h2>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th style="text-align: right;">Families</th>
+<th style="text-align: right;">Positive</th>
+<th style="text-align: right;">Negative</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">135</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">45</td>
+</tr>
+</tbody>
+</table>
+<p>Device families stay in one split. The seeded split preserves the original pilot assignments.</p>
+<p><strong>Validation:</strong> MCP9808 and MPL3115A2</p>
+<p><strong>Test:</strong> BME280, FDC1004, and SHT31</p>
+<p class="small">Validation compares training settings and model candidates; the test set compares all four methods after their settings are fixed.</p><aside class="notes">Sources: notebooks/01_data_extraction.ipynb and notebooks/02_finetuning.ipynb. GroupShuffleSplit uses seed 42 for new family assignments. The notebook has loaded/tokenized test data, but no final test predictions were found. Test data must not guide model selection.</aside></section>
+<section id="07-method"><h2>BART fine-tuning</h2>
+<p><strong>Supervised training:</strong> labeled passages and their expected JSON outputs were provided to BART-base to fine-tune it for requirement extraction.</p>
+<p><strong>Input:</strong> extraction instruction plus a datasheet passage.</p>
+<p><strong>Target:</strong> annotated requirements serialized as JSON.</p>
+<ul>
+<li>Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</li>
+<li>Fine-tuned BART on 135 examples using cross-entropy loss.</li>
+<li>Selected checkpoints by validation loss and compared runs by positive accuracy and loss.</li>
+</ul><aside class="notes">Source: notebooks/02_finetuning.ipynb. BART-base passed the recorded target tokenization round-trip checks. The training pairs provide supervision for the passage-to-requirements task. Current selected model: checkpoint-255, chosen by the user for the remaining comparisons.</aside></section>
+<section id="08-metric"><h2>Extraction accuracy</h2>
+<p>A passage is correct only when the <strong>complete predicted requirements list</strong> matches the annotation after normalization.</p>
+<ul>
+<li>Preserve parameter, operator, value, unit, and condition.</li>
+<li>Ignore requirement order and supported formatting differences.</li>
+<li>Count missing bounds, extra requirements, and invalid JSON as incorrect.</li>
+<li>Report positive and negative accuracy separately.</li>
+</ul>
+<p><strong>Accuracy = correctly extracted passages / total passages</strong></p>
+<p class="small">Validation loss tracks token prediction. It is not the same as extraction accuracy.</p><aside class="notes">Source: parse_requirements and score_predictions in notebooks/02_finetuning.ipynb. Sweep normalization strips whitespace, lowercases parameter/condition text, normalizes micro-unit symbols, casts numeric values, and sorts requirements. It does not implement general unit conversion. The older evaluation cell incorrectly maps malformed outputs to an empty list and must not be used for final scoring.</aside></section>
+<section id="09-results"><h2>Selected model validation results</h2>
+<p>Learning rate <strong>9e-5</strong>, a <strong>20-epoch schedule</strong>, and the lowest-loss checkpoint at <strong>epoch 15</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Selected saved run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall accuracy</td>
+<td style="text-align: right;"><strong>23/40 (57.5%)</strong></td>
+</tr>
+<tr>
+<td>Positive accuracy</td>
+<td style="text-align: right;">17/32 (53.1%)</td>
+</tr>
+<tr>
+<td>Negative accuracy</td>
+<td style="text-align: right;">6/8 (75.0%)</td>
+</tr>
+<tr>
+<td>Invalid outputs</td>
+<td style="text-align: right;">8/40</td>
+</tr>
+<tr>
+<td>Validation loss</td>
+<td style="text-align: right;">0.1719</td>
+</tr>
+</tbody>
+</table>
+<p class="notice">This model is fixed for the remaining comparisons. These are validation results, not test results.</p><aside class="notes">Source: results/selected_bart_2026-11-30/validation_metrics.csv and trainer_state.json, supplied in drive-download-20261130T155945Z-1-001.zip. Checkpoint: ./sweep_runs/lr9e-05_ep20/checkpoint-255. The user selected this run on 30 November 2026. Earlier runs achieved 65% and 37.5%, but those scores belong to different checkpoints. Reloaded inference has not yet been verified. The selected checkpoint&#x27;s logs end at epoch 15 and do not establish that training stopped at epoch 15. Run-to-run variability remains a limitation.</aside></section>
+<section id="10-errors"><h2>Errors and limitations</h2>
+<ul>
+<li><strong>Missing bounds:</strong> some initial predictions returned only the minimum of a MIN/MAX pair.</li>
+<li><strong>False requirements:</strong> typical values and ESD ratings can trigger hallucinations.</li>
+<li><strong>Invalid JSON:</strong> malformed outputs fail extraction even when parts look plausible.</li>
+</ul><aside class="notes">Sources: notebook mismatch outputs, report/report.docx, and rerun metrics. These are observed error categories from initial inspection, not an exhaustive error breakdown of the rerun. Rerun predictions have not yet been supplied. The no-repeat-ngram restriction in the initial evaluation may have contributed to missing requirements; the sweep explicitly disables it.</aside></section>
+<section id="11-comparison"><h2>Project milestones</h2>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Problem definition and literature review</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>2. Data collection and extraction</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>3. Dataset construction</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>4. Dataset splitting</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>5. Model preparation and initial fine-tuning</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>6. Preliminary evaluation and learning-rate sweep</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>7. Further tuning and model selection</td>
+<td>Completed</td>
+</tr>
+<tr>
+<td>8. Baseline comparisons</td>
+<td>In progress</td>
+</tr>
+<tr>
+<td>9. Final evaluation and analysis</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>10. Final reporting and reproducibility</td>
+<td>In progress</td>
+</tr>
+</tbody>
+</table><aside class="notes">Milestones follow report/report.pdf, section 8, Timeline, pages 4–5. Statuses reflect current progress: milestone 7 is complete following selection of checkpoint-255 at 57.5% validation accuracy; milestone 8 is in progress with the comparison notebook prepared but not yet evaluated. The report&#x27;s earlier statuses were In Progress and Planned respectively. The remaining milestone names and statuses follow the report. report/report.pdf is tracked in Git.</aside></section>
+<section id="12-conclusion"><h2>Conclusion</h2>
+<p>In the longer term, I hope this framework could support documentation assistance within embedded-systems IDEs, helping programmers interpret hardware requirements as they write low-level code.</p><aside class="notes">Source: report/report.pdf, Problem Overview, page 1. This is a future application, not a feature implemented in the current project.</aside></section>
+</div></div>
+<script src="assets/vendor/reveal.js"></script>
+<script>
+Reveal.initialize({width:1000,height:920,margin:0.1,minScale:0.2,maxScale:1.5,
+  controls:true,progress:true,hash:true,keyboard:true,overview:true,center:true,
+  touch:true,slideNumber:'c/t',transition:'slide',transitionSpeed:'fast'});
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+lr,epochs,accuracy,pos_acc,neg_acc,invalid_outputs,val_loss,checkpoint
+9e-05,20,0.575,0.53125,0.75,8,0.1718699038028717,./sweep_runs/lr9e-05_ep20/checkpoint-255

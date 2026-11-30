@@ -1,0 +1,11 @@
+{
+  "source_archive": "drive-download-20261130T155945Z-1-001.zip",
+  "archive_sha256": "1d65433eb9887a54423a29d11b8e587a871352e46550db0c1d4f2af8add7f2ea",
+  "selected_by_user_on": "2026-11-30",
+  "checkpoint": "./sweep_runs/lr9e-05_ep20/checkpoint-255",
+  "validation_accuracy": 0.575,
+  "drive_model_path": null,
+  "weights_in_this_folder": false,
+  "reloaded_evaluation_verified": false,
+  "notes": "User selected this run for remaining comparisons. Earlier 65% and 37.5% runs remain historical. Trainer-state logs end at selected epoch 15; full-run logs and per-example predictions are not included."
+}

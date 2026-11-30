@@ -1,0 +1,35 @@
+/* Portfolio reference: https://vet3whale.github.io/ */
+@font-face{font-family:'Fraunces Variable';src:url('fonts/Fraunces-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--paper:#f4f2ed;--ink:#171714;--muted:#5e5d57;--rule:#ceccc6;--link:#1859b7;--r-background-color:var(--paper);--r-main-font:'Fraunces Variable',Georgia,serif;--r-main-font-size:31px;--r-main-color:var(--ink);--r-heading-color:var(--ink);--r-link-color:var(--link);--r-selection-background-color:#dad9d5;font-synthesis:none;text-rendering:optimizeLegibility}
+html,body,body.reveal-viewport,.reveal{background:var(--paper);color:var(--ink)}
+.reveal{font-family:var(--r-main-font);font-size:31px;font-weight:400}
+.reveal .slides section{box-sizing:border-box;padding:30px 48px;text-align:left}
+.reveal h1,.reveal h2{color:var(--ink);font-family:var(--r-main-font);font-weight:525;line-height:1.1;letter-spacing:-.045em;text-transform:none;text-align:left;margin:0 0 44px;text-wrap:balance}
+.reveal h1{font-size:76px;max-width:19ch;letter-spacing:-.055em}
+.reveal h2{font-size:62px}
+.reveal p{line-height:1.55;margin:24px 0;color:var(--muted)}
+.reveal strong{color:var(--ink);font-weight:600}
+.reveal ul,.reveal ol{display:block;margin:24px 0 24px 35px;line-height:1.55;color:var(--muted)}
+.reveal li{margin:18px 0;padding-left:5px}
+.reveal li::marker{color:var(--ink)}
+.reveal table{width:100%;border-collapse:collapse;font-size:28px;margin:32px 0;font-variant-numeric:tabular-nums}
+.reveal th,.reveal td{padding:15px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+.reveal th{color:var(--ink);font-weight:525}
+.reveal td{color:var(--muted)}
+.reveal #\31 1-comparison table{font-size:25px}
+.reveal #\31 1-comparison th,.reveal #\31 1-comparison td{padding:12px 10px}
+.reveal code{font-family:ui-monospace,Consolas,monospace;color:var(--ink);font-size:.82em}
+.reveal pre{font-size:25px;line-height:1.5;white-space:pre-wrap;text-align:left;padding:22px;box-sizing:border-box;box-shadow:none;width:100%;background:transparent;border:1px solid var(--rule)}
+.reveal blockquote{font-size:36px;color:var(--ink);font-style:normal;line-height:1.4;border:0;padding:0;margin:32px 0;box-shadow:none;background:none;width:auto}
+.reveal blockquote p{color:var(--ink)}
+.reveal a{color:var(--link);text-underline-offset:.25em;text-decoration-thickness:1px}
+.reveal .subtitle{text-align:left;color:var(--muted);font-size:27px;line-height:1.5}
+.reveal .small{font-size:23px;line-height:1.5}
+.reveal .notice{color:var(--ink);font-size:26px;border-top:1px solid var(--rule);padding-top:22px;margin-top:30px}
+.reveal .controls{color:var(--ink);opacity:.65}
+.reveal .progress{color:var(--ink);background:var(--rule);height:2px}
+.reveal .slide-number{font:18px 'Fraunces Variable',Georgia,serif;color:var(--muted);background:none;right:24px;bottom:80px}
+.reveal .slide-number a{color:inherit}
+@media(prefers-color-scheme:dark){:root{--paper:#171714;--ink:#f1efe9;--muted:#b5b4ae;--rule:#484843;--link:#8ab4ff;--r-selection-background-color:#343434}}
+@media(prefers-reduced-motion:reduce){.reveal .slides section{transition:none!important}}
+@media print{.reveal .slide-number{display:none}}
