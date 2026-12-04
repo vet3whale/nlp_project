@@ -1,0 +1,4 @@
+accuracy,correct,total,pos_acc,positive_correct,positive_total,neg_acc,negative_correct,negative_total,invalid_outputs,method,val_loss
+0.0,0,40,0.0,0,32,0.0,0,8,40,untuned_bart,5.707829475402832
+0.0,0,40,0.0,0,32,0.0,0,8,40,untuned_bart_oneshot,4.175461769104004
+0.7,28,40,0.625,20,32,1.0,8,8,0,finetuned_bart,0.14100995659828186

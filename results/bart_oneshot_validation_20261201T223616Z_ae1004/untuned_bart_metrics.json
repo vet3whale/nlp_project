@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.0,
+  "correct": 0,
+  "total": 40,
+  "pos_acc": 0.0,
+  "positive_correct": 0,
+  "positive_total": 32,
+  "neg_acc": 0.0,
+  "negative_correct": 0,
+  "negative_total": 8,
+  "invalid_outputs": 40,
+  "method": "untuned_bart",
+  "val_loss": 5.707829475402832
+}

@@ -3,7 +3,7 @@
 **BART-base (`facebook/bart-base`)** is a pretrained Transformer neural network for sequence-to-sequence tasks.
 
 - **Encoder:** reads the passage using context from both directions.
-- **Decoder:** generates the JSON requirements list one token at a time, using the encoded passage and previous output tokens.
+- **Decoder:** generates the TSV requirements table one token at a time, using the encoded passage and previous output tokens.
 - **Architecture:** 6 encoder layers and 6 decoder layers, with approximately 139 million parameters.
 
 <p class="goal-statement"><strong>Fine-tune a <span class="goal-highlight">compact general-purpose model</span> into a <span class="goal-highlight">task-specific specialist</span>.</strong></p>

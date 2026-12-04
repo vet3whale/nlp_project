@@ -4,15 +4,15 @@ Seven learning rates were screened at 20 epochs, then four epoch counts were tes
 
 | Learning rate | 3e-5 | 4e-5 | 5e-5 | 6e-5 | 7e-5 | 8e-5 | 9e-5 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Validation accuracy | 35.0% | 45.0% | 35.0% | 45.0% | **52.5%** | 30.0% | 32.5% |
+| Validation accuracy | 45.0% | 55.0% | 62.5% | 57.5% | 37.5% | 50.0% | **70.0%** |
 
-Fixed at **7e-5 LR**:
+Fixed at **9e-5 LR**:
 
 | Training epochs | 10 | 15 | 20 | 25 |
 |---|---:|---:|---:|---:|
-| Validation accuracy | **55.0%** | 32.5% | 52.5% | 52.5% |
+| Validation accuracy | 40.0% | 55.0% | **70.0%** | 47.5% |
 
-<p>Best Config was <span class="goal-highlight">LR of <strong class="goal-highlight">7e-5</strong> and <strong class="goal-highlight">10</strong> training epochs</span>, with 55.0% validation accuracy.</p>
+<p>Selected configuration: <strong class="goal-highlight">9e-5 learning rate</strong> and <strong class="goal-highlight">20 training epochs</strong>. Reloaded checkpoint: <strong class="goal-highlight">28/40 correct (70.0%)</strong>.</p>
 
 <!-- notes -->
-Source: saved outputs in Section 11 of notebooks/02_finetuning.ipynb. The first table compares learning rates at 20 epochs. The second compares epoch counts at 7e-5. The notebook ranks runs by overall validation accuracy, then positive accuracy, then lower validation loss. The winning configuration scored 22/40 and exported sweep_runs/lr7e-05_ep10/checkpoint-170.
+Source for both sweep tables: latest saved outputs in notebooks/02_finetuning.ipynb, cells running sweep_lr_a/b/c and sweep_epochs. The first table compares learning rates at 20 configured epochs. The second compares configured epoch counts at 9e-5. Runs rank by overall validation accuracy, then positive accuracy, then lower validation loss. Within each run, the trainer selects the checkpoint by validation loss. The winning run exported sweep_runs/lr9e-05_ep20/checkpoint-255 to bart-selected-20261201T030635Z. Both December 1 comparison archives independently reload this export and report 28/40 overall, 20/32 positives, 8/8 negatives, zero invalid outputs and loss 0.14101. Sweep tables retain the original sweep scorer; the selected model's 70% result also holds under the corrected comparison parser. Re-scoring every sweep candidate remains necessary to establish whether parser changes affect the full ranking.

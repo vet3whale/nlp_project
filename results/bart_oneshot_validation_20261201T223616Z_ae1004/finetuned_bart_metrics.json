@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.7,
+  "correct": 28,
+  "total": 40,
+  "pos_acc": 0.625,
+  "positive_correct": 20,
+  "positive_total": 32,
+  "neg_acc": 1.0,
+  "negative_correct": 8,
+  "negative_total": 8,
+  "invalid_outputs": 0,
+  "method": "finetuned_bart",
+  "val_loss": 0.14100995659828186
+}
