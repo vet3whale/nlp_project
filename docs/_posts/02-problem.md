@@ -1,12 +1,14 @@
-## Problem and motivation
+## A number alone is not enough
 
-Hardware configuration depends on numerical limits scattered across prose and tables.
+Hardware settings depend on both the limit and when it applies.
 
-- A number alone is insufficient: “at least” and “at most” imply opposite bounds.
-- Limits can depend on temperature, operating mode, or supply voltage.
-- Typical values and qualification ratings can look like requirements.
+| Wording | Meaning |
+|---|---|
+| At least 400 kHz | Lower bound: ≥ 400 kHz |
+| At most 400 kHz | Upper bound: ≤ 400 kHz |
+| Only in fast mode | Applies under a condition |
 
-<p class="goal-statement"><strong>Turn <span class="goal-highlight">selected passage</span> to <span class="goal-highlight">structured constraints</span> that preserve their applicability conditions.</strong></p>
+<p class="goal-statement">Preserve the <strong class="goal-highlight">comparison</strong> and the <strong class="goal-highlight">condition</strong>.</p>
 
 <!-- notes -->
-Source: report/report.docx, Problem Overview and Data. Motivation comes from the author's experience with embedded hardware. IDE integration is a potential future application, not an implemented feature.
+Source: report/report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.

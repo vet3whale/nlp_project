@@ -10,35 +10,36 @@
 </head>
 <body>
 <div class="reveal"><div class="slides">
-<section id="01-title"><h1>Extracting Numerical Requirements from Hardware Datasheets</h1>
-<p class="subtitle">Learning operating limits and their conditions<br>with a compact NLP model</p>
+<section id="01-title"><h1>Extracting Requirements from Hardware Datasheets</h1>
+<p class="subtitle">Numerical limits and their conditions<br>with SFT and DPO</p>
 
-<p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p><aside class="notes">This project examines structured extraction from datasheet passages. Results are preliminary validation results. No final test comparison is available yet.</aside></section>
-<section id="02-problem"><h2>Problem and motivation</h2>
-<p>Hardware configuration depends on numerical limits scattered across prose and tables.</p>
-<ul>
-<li>A number alone is insufficient: “at least” and “at most” imply opposite bounds.</li>
-<li>Limits can depend on temperature, operating mode, or supply voltage.</li>
-<li>Typical values and qualification ratings can look like requirements.</li>
-</ul>
-<p class="goal-statement"><strong>Turn <span class="goal-highlight">selected passage</span> to <span class="goal-highlight">structured constraints</span> that preserve their applicability conditions.</strong></p><aside class="notes">Source: report/report.docx, Problem Overview and Data. Motivation comes from the author&#x27;s experience with embedded hardware. IDE integration is a potential future application, not an implemented feature.</aside></section>
-<section id="03-question"><h2>Research question</h2>
-<blockquote>
-<p>Can task-specific fine-tuning help a compact NLP model preserve numerical limits and their conditions in unseen device documentation?</p>
-</blockquote>
-<p class="small"><strong><u>Ultimate Goal</u></strong></p>
-<p class="goal-statement" style="color: var(--ink)">Help <span class="goal-highlight">embedded software engineers</span> see hardware constraints as they code.</p>
-<p style="color: var(--ink)">Run the model in the background of their <strong class="goal-highlight">embedded IDE</strong>.</p><aside class="notes">Source: report/nlp project proposal.pdf and report/report.docx. Do not claim a fine-tuning improvement until untuned BART and the selected trained model have been evaluated consistently.</aside></section>
-<section id="03a-about-model"><h2>About the model</h2>
-<p><strong>BART-base (<code>facebook/bart-base</code>)</strong> is a pretrained Transformer neural network for sequence-to-sequence tasks.</p>
-<ul>
-<li><strong>Encoder:</strong> reads the passage using context from both directions.</li>
-<li><strong>Decoder:</strong> generates the TSV requirements table one token at a time, using the encoded passage and previous output tokens.</li>
-<li><strong>Architecture:</strong> 6 encoder layers and 6 decoder layers, with approximately 139 million parameters.</li>
-</ul>
-<p class="goal-statement"><strong>Fine-tune a <span class="goal-highlight">compact general-purpose model</span> into a <span class="goal-highlight">task-specific specialist</span>.</strong></p><aside class="notes">Architecture sources: https://huggingface.co/facebook/bart-base and https://huggingface.co/docs/transformers/model_doc/bart . Local verification: results/selected_bart_2026-11-30/config.json records 6 encoder layers, 6 decoder layers, 12 attention heads per layer, and hidden size 768. notebooks/02_finetuning.ipynb records 139,420,416 parameters. The encoder is bidirectional and the decoder is autoregressive. The task generates structured text rather than assigning a single classification label.</aside></section>
-<section id="04-output"><h2>What the model extracts</h2>
-<p>Illustrative passage:</p>
+<p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p><aside class="notes">Sources: report/report.docx, sections 1 and 3. This is passage-to-structure extraction. Full PDF understanding and IDE integration are not implemented.</aside></section>
+<section id="02-problem"><h2>A number alone is not enough</h2>
+<p>Hardware settings depend on both the limit and when it applies.</p>
+<table>
+<thead>
+<tr>
+<th>Wording</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At least 400 kHz</td>
+<td>Lower bound: ≥ 400 kHz</td>
+</tr>
+<tr>
+<td>At most 400 kHz</td>
+<td>Upper bound: ≤ 400 kHz</td>
+</tr>
+<tr>
+<td>Only in fast mode</td>
+<td>Applies under a condition</td>
+</tr>
+</tbody>
+</table>
+<p class="goal-statement">Preserve the <strong class="goal-highlight">comparison</strong> and the <strong class="goal-highlight">condition</strong>.</p><aside class="notes">Source: report/report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.</aside></section>
+<section id="03-task"><h2>The extraction task</h2>
 <blockquote>
 <p>Supply voltage must be between 1.8 V and 5.5 V at 25 °C.</p>
 </blockquote>
@@ -55,32 +56,35 @@
 <tbody>
 <tr>
 <td>Supply voltage</td>
-<td>&gt;=</td>
+<td>≥</td>
 <td style="text-align: right;">1.8</td>
 <td>V</td>
 <td>at 25 °C</td>
 </tr>
 <tr>
 <td>Supply voltage</td>
-<td>&lt;=</td>
+<td>≤</td>
 <td style="text-align: right;">5.5</td>
 <td>V</td>
 <td>at 25 °C</td>
 </tr>
 </tbody>
 </table>
-<p>The model generates a TSV table with these five columns. A range requires <strong>two requirements</strong>.</p>
-<p>A passage without a target constraint should produce only the TSV header.</p><aside class="notes">Illustrative example, not a measurement from a particular device. Dataset records remain JSON. The latest BART training and evaluation serialize requirements as tab-separated rows with the exact header parameter/operator/value/unit/condition. A null condition becomes an empty final field. Source: notebooks/02_finetuning.ipynb and notebooks/03_bart_comparison.ipynb.</aside></section>
-<section id="05-data"><h2>Dataset and scope</h2>
-<p><strong>220 examples from 12 hardware datasheets</strong></p>
+<p>A range produces <strong class="goal-highlight">two rows</strong>. No requirement produces only the header.</p>
+<p class="small">JSON stores annotations. The model generates TSV.</p><aside class="notes">Illustrative example. Sources: report/report.docx, section 2; notebooks/05_final_evaluation.ipynb, serialize_requirements. Actual TSV operators are ASCII &gt;= and &lt;=. Null conditions become an empty fifth field.</aside></section>
+<section id="04-question"><h2>Research question</h2>
+<p class="goal-statement">From a <strong class="goal-highlight">generalist model</strong> to a <strong class="goal-highlight">task-specific specialist</strong>.</p>
+
+<blockquote>
+<p>Can fine-tuning turn BART-base into a specialist for extracting numerical limits and their conditions?</p>
+</blockquote>
 <ul>
-<li>PyMuPDF extraction followed by selection of prose and tables.</li>
-<li>177 positive passages and 43 negative passages.</li>
-<li>Include explicit operating limits and stress bounds, preserving rating context.</li>
-<li>Exclude typical-only values, ESD qualification ratings, and nonnumeric instructions.</li>
+<li><strong>SFT is the main fine-tuning stage:</strong> learn from passages and gold outputs.</li>
+<li><strong>Inspired by ADELIE (Qi et al., 2024):</strong> explore whether adding DPO improves the SFT model.</li>
 </ul>
-<p class="small">Annotations were checked against passages.</p><aside class="notes">Sources: data/annotation_notes.md, README.md, report/report.docx. Annotation notes record subsequent corrections still requiring final confirmation. This is passage-to-structure evaluation, not a demonstrated end-to-end raw PDF extraction system.</aside></section>
-<section id="06-splits"><h2>Evaluation on unseen families</h2>
+<p class="small">Compare <strong class="goal-highlight">SFT</strong> with <strong class="goal-highlight">SFT + DPO</strong>.</p><aside class="notes">Sources: report/report.docx, sections 1 and 3; notebooks/02_finetuning.ipynb and 04_dpo_training.ipynb. Generalist refers to BART-base&#x27;s broad pretraining, not an instruction-following chat model. SFT is the main adaptation stage. ADELIE (Qi et al., 2024) motivates exploring the additional preference-training stage for information extraction. This project adapts that idea to BART and a narrow datasheet schema; it is not a reproduction of ADELIE. The experiment compares SFT with the complete added DPO stage, without a continued-SFT control.</aside></section>
+<section id="05-data"><h2>220 passages from 12 datasheets</h2>
+<p>PyMuPDF extraction, passage selection, and annotation.</p>
 <table>
 <thead>
 <tr>
@@ -115,189 +119,187 @@
 </tr>
 </tbody>
 </table>
-<p>Device families stay in one split. The seeded split preserves the original pilot assignments.</p>
-<p><strong>Validation:</strong> MCP9808 and MPL3115A2</p>
-<p><strong>Test:</strong> BME280, FDC1004, and SHT31</p>
-<p class="small">Validation compares training settings and model candidates; the test set compares all four methods after their settings are fixed.</p><aside class="notes">Sources: notebooks/01_data_extraction.ipynb and notebooks/02_finetuning.ipynb. GroupShuffleSplit uses seed 42 for new family assignments. The notebook has loaded/tokenized test data, but no final test predictions were found. Test data must not guide model selection.</aside></section>
-<section id="07-method"><h2>BART fine-tuning</h2>
-<p><strong>Supervised training:</strong> labeled passages and their expected TSV outputs teach BART-base to extract requirements.</p>
-<p><strong>Input:</strong> extraction instruction plus a datasheet passage.</p>
-<p><strong>Target:</strong> annotated requirements serialized as a five-column TSV table.</p>
-<ul>
-<li>Fine-tuned BART on 135 examples using cross-entropy loss.</li>
-<li>Selected checkpoints within runs by validation loss.</li>
-<li>Ranked runs by overall validation accuracy, then positive accuracy and lower loss.</li>
-</ul><aside class="notes">Sources: notebooks/02_finetuning.ipynb and results/bart_validation_20261201T223134Z_a75b92/run_manifest.json. Selected export: bart-selected-20261201T030635Z. Selected checkpoint: sweep_runs/lr9e-05_ep20/checkpoint-255. Configured training duration: 20 epochs at learning rate 9e-5, seed 42, input cap 512 and target cap 384. The checkpoint name records the selected saved step, rather than the configured final training epoch. Evaluation uses eight beams, no sampling, and max_new_tokens=384.</aside></section>
-<section id="08-metric"><h2>Model evaluation</h2>
-<p>A passage is correct only when the <strong>complete predicted requirements list</strong> matches the annotation after normalization.</p>
-<ul>
-<li>Preserve parameter, operator, value, unit, and condition.</li>
-<li>Ignore requirement order and supported formatting differences.</li>
-<li>Count missing bounds, extra requirements, and invalid TSV as incorrect.</li>
-<li>Report positive and negative accuracy separately.</li>
-</ul>
-<p><strong>Accuracy = correctly extracted passages / total passages</strong></p>
-<p class="small">Validation loss tracks token prediction. It is not the same as extraction accuracy.</p><aside class="notes">Sources: parse_requirements and scoring in notebooks/03_bart_comparison.ipynb and notebooks/03a_bart_comparison_oneshot_prompt.ipynb. The comparison parser requires the exact TSV header, five fields per row and finite numeric values. It preserves an empty final condition field. Normalization strips surrounding field whitespace, lowercases parameter/condition text, normalizes micro-unit symbols, casts numeric values, and sorts requirements while preserving duplicates and unit case. It does not implement general unit conversion. Invalid output counts as incorrect, including on negative passages. Notebook 02&#x27;s sweep parser differs: it strips the entire output and accepts a header prefix. Latest exported validation predictions were independently re-scored with the comparison parser.</aside></section>
-<section id="09-results"><h2>Hyperparameter sweep</h2>
-<p>Seven learning rates were screened at 20 epochs, then four epoch counts were tested at the winning rate.</p>
-<table>
-<thead>
-<tr>
-<th>Learning rate</th>
-<th style="text-align: right;">3e-5</th>
-<th style="text-align: right;">4e-5</th>
-<th style="text-align: right;">5e-5</th>
-<th style="text-align: right;">6e-5</th>
-<th style="text-align: right;">7e-5</th>
-<th style="text-align: right;">8e-5</th>
-<th style="text-align: right;">9e-5</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Validation accuracy</td>
-<td style="text-align: right;">45.0%</td>
-<td style="text-align: right;">55.0%</td>
-<td style="text-align: right;">62.5%</td>
-<td style="text-align: right;">57.5%</td>
-<td style="text-align: right;">37.5%</td>
-<td style="text-align: right;">50.0%</td>
-<td style="text-align: right;"><strong>70.0%</strong></td>
-</tr>
-</tbody>
-</table>
-<p>Fixed at <strong>9e-5 LR</strong>:</p>
-<table>
-<thead>
-<tr>
-<th>Training epochs</th>
-<th style="text-align: right;">10</th>
-<th style="text-align: right;">15</th>
-<th style="text-align: right;">20</th>
-<th style="text-align: right;">25</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Validation accuracy</td>
-<td style="text-align: right;">40.0%</td>
-<td style="text-align: right;">55.0%</td>
-<td style="text-align: right;"><strong>70.0%</strong></td>
-<td style="text-align: right;">47.5%</td>
-</tr>
-</tbody>
-</table>
-<p>Selected configuration: <strong class="goal-highlight">9e-5 learning rate</strong> and <strong class="goal-highlight">20 training epochs</strong>. Reloaded checkpoint: <strong class="goal-highlight">28/40 correct (70.0%)</strong>.</p><aside class="notes">Source for both sweep tables: latest saved outputs in notebooks/02_finetuning.ipynb, cells running sweep_lr_a/b/c and sweep_epochs. The first table compares learning rates at 20 configured epochs. The second compares configured epoch counts at 9e-5. Runs rank by overall validation accuracy, then positive accuracy, then lower validation loss. Within each run, the trainer selects the checkpoint by validation loss. The winning run exported sweep_runs/lr9e-05_ep20/checkpoint-255 to bart-selected-20261201T030635Z. Both December 1 comparison archives independently reload this export and report 28/40 overall, 20/32 positives, 8/8 negatives, zero invalid outputs and loss 0.14101. Sweep tables retain the original sweep scorer; the selected model&#x27;s 70% result also holds under the corrected comparison parser. Re-scoring every sweep candidate remains necessary to establish whether parser changes affect the full ranking.</aside></section>
-<section id="09a-fine-tuning-effect"><h2>Effect of fine-tuning</h2>
-<p>All three settings used the same 40 validation passages.</p>
-<table>
-<thead>
-<tr>
-<th>Validation result</th>
-<th style="text-align: right;">Untuned BART (zero-shot)</th>
-<th style="text-align: right;">Untuned BART (one-shot)</th>
-<th style="text-align: right;">Fine-tuned BART</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Exact match</td>
-<td style="text-align: right;">0/40 (0%)</td>
-<td style="text-align: right;">0/40 (0%)</td>
-<td style="text-align: right;"><strong>28/40 (70.0%)</strong></td>
-</tr>
-<tr>
-<td>Positive</td>
-<td style="text-align: right;">0/32</td>
-<td style="text-align: right;">0/32</td>
-<td style="text-align: right;"><strong>20/32 (62.5%)</strong></td>
-</tr>
-<tr>
-<td>Negative</td>
-<td style="text-align: right;">0/8</td>
-<td style="text-align: right;">0/8</td>
-<td style="text-align: right;"><strong>8/8 (100%)</strong></td>
-</tr>
-<tr>
-<td>Invalid TSV</td>
-<td style="text-align: right;">40/40</td>
-<td style="text-align: right;">40/40</td>
-<td style="text-align: right;"><strong>0/40</strong></td>
-</tr>
-</tbody>
-</table>
-<p class="goal-statement">Fine-tuning improved exact-match accuracy by <strong class="goal-highlight">70 percentage points</strong> on the validation set.</p>
+<p><strong>Each device family stays in one split.</strong></p>
+<p class="small">Include operating and stress bounds with their context. Exclude typical-only values and ESD qualification ratings.</p>
 
-<p class="small">One training example in the prompt did not improve untuned BART. These are validation results.</p><aside class="notes">Sources: results/bart_validation_20261201T223134Z_a75b92/ and results/bart_oneshot_validation_20261201T223616Z_ae1004/. Metrics and prediction files agree. Shared fine-tuned and zero-shot prediction files are byte-identical across archives, as are their generation configurations. Both manifests identify the same selected checkpoint, model weight SHA-256 and validation-data SHA-256. The one-shot prompt uses training example index 18. Zero-shot and fine-tuned inputs use a 512-token cap, while one-shot allows 1024 tokens. All use eight beams, no sampling and up to 384 new tokens. The fine-tuned validation loss is 0.14101. Invalid outputs fail TSV parsing or structure checks. A 70-point gain over these untuned BART prompts does not establish a comparison with an instruction-tuned or API model. No held-out test results appear in these archives.</aside></section>
-<section id="10-errors"><h2>Errors and limitations</h2>
-<p><strong>All 12 fine-tuned errors occur on positive validation passages.</strong></p>
+<p class="small">Test families: BME280, FDC1004, SHT31.</p><aside class="notes">Sources: report/report.docx, section 2; data/splits; data/annotation_notes.md; README.md. Totals: 177 positive and 43 negative passages. The original 100 examples were user-reviewed; additional annotations and later corrections still require confirmation. Evaluation starts with selected passages, not raw PDF files.</aside></section>
+<section id="07-sft"><h2>SFT learns the target output</h2>
+<p>Train on a passage and its gold TSV, one token at a time.</p>
 <ul>
-<li>Missing condition text, such as timing reference levels.</li>
-<li>Omitted requirements, including three header-only predictions.</li>
-<li>
-<p>Extra bounds or duplicate rows, and <code>VDDIO</code> replaced by <code>VDD</code>.</p>
-</li>
-<li>
-<p><strong>Tokenizer limitations:</strong> Switched from FLAN-T5-small after tokenizer checks found limitations for target symbols.</p>
-</li>
+<li>Objective: cross-entropy loss.</li>
+<li>Compare seven learning rates, then four training durations.</li>
+<li>Select using validation results.</li>
 </ul>
-<p class="small">Both comparison runs reproduce the same predictions. Held-out test performance remains unknown.</p><aside class="notes">Sources: results/bart_oneshot_validation_20261201T223616Z_ae1004/finetuned_bart_predictions.jsonl and notebooks/02_finetuning.ipynb. Zero-based validation indices 15, 16, 18 and 19 omit condition text. Indices 22, 24 and 36 return only the header despite positive gold requirements. Indices 11 and 13 add a bound and replace VDDIO with VDD, index 14 changes that unit, index 31 adds a bound, and index 33 duplicates a row. These are observations from these 12 failures, rather than a final test error taxonomy. Runtime setup fixes seeds and enables deterministic cuDNN settings. Shared prediction files are byte-identical across the two comparison archives. Repeated inference on the same exported weights does not establish reproducibility of independent training or across environments.</aside></section>
-<section id="11-comparison"><h2>Project milestones</h2>
 <table>
 <thead>
 <tr>
-<th>Milestone</th>
-<th>Status</th>
+<th>Selected setting</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. Problem definition and literature review</td>
-<td>Completed</td>
+<td>Learning rate</td>
+<td>9e-5</td>
 </tr>
 <tr>
-<td>2. Data collection and extraction</td>
-<td>Completed</td>
+<td>Training budget</td>
+<td>20 epochs</td>
 </tr>
 <tr>
-<td>3. Dataset construction</td>
-<td>Completed</td>
-</tr>
-<tr>
-<td>4. Dataset splitting</td>
-<td>Completed</td>
-</tr>
-<tr>
-<td>5. Model preparation and initial fine-tuning</td>
-<td>Completed</td>
-</tr>
-<tr>
-<td>6. Preliminary evaluation and learning-rate sweep</td>
-<td>Completed</td>
-</tr>
-<tr>
-<td>7. Further tuning and model selection</td>
-<td>Selected, scorer audit pending</td>
-</tr>
-<tr>
-<td>8. Baseline comparisons</td>
-<td>BART complete, rules/API pending</td>
-</tr>
-<tr>
-<td>9. Final evaluation and analysis</td>
-<td>Planned</td>
-</tr>
-<tr>
-<td>10. Final reporting and reproducibility</td>
-<td>In progress</td>
+<td>Validation exact match</td>
+<td>28/40 (70.0%)</td>
 </tr>
 </tbody>
-</table><aside class="notes">Milestones follow section 8 of report/report.pdf (pages 4–5). The December 1 archives verify completed validation runs for notebooks 03 and 03a on bart-selected-20261201T030635Z, checkpoint-255 from lr9e-05_ep20, with 70% fine-tuned accuracy. Baseline completion applies only to untuned BART zero-shot and the supplemental one-shot experiment. Rules and an identified API model still need validation under the common scorer. Before freezing selection, reconcile the sweep and comparison parsers and finalize normalization. Then freeze checkpoint, data, prompts and diagnostics before evaluating all four primary methods on the 45 held-out passages. Annotation notes record corrections that still need final confirmation. Final reporting must preserve those qualifications.</aside></section>
-<section id="12-conclusion"><h2>Conclusion</h2>
-<p>Fine-tuned BART correctly extracted <strong>28 of 40 validation passages (70%)</strong>, with valid TSV output on all 40.</p>
-<p>Untuned BART scored <strong>0/40</strong>, with or without one labeled example in its prompt.</p>
-<p><strong>Next:</strong> complete rules and API baselines, finalize scoring, then evaluate all four methods on the 45 held-out passages.</p>
-<p>In the longer term, I hope this framework could support documentation assistance within embedded-systems IDEs, helping programmers interpret hardware requirements as they write low-level code.</p><aside class="notes">Result sources: results/bart_validation_20261201T223134Z_a75b92/comparison.csv and results/bart_oneshot_validation_20261201T223616Z_ae1004/comparison.csv. Validation evidence supports the improvement for this checkpoint and these untuned prompts. Held-out test performance and the gap to an API model remain unknown. Before test evaluation, reconcile sweep/parser differences, finalize unit normalization, confirm outstanding annotation corrections, and freeze prompts, checkpoint and diagnostic answers. Source for the future application: report/report.pdf, Problem Overview, page 1. IDE support remains a future application.</aside></section>
+</table>
+<p class="goal-statement"><strong class="goal-highlight">Zero invalid validation outputs</strong>, but 12 extraction errors remain.</p><aside class="notes">Sources: report/report.docx, section 6.1; notebooks/02_finetuning.ipynb. Selected export bart-selected-20261201T030635Z from sweep_runs/lr9e-05_ep20/checkpoint-255. The 20 epochs are the configured budget, not a claim that the selected checkpoint is the final epoch. Within runs, checkpoint selection uses validation loss; runs rank by validation exact match, then positive accuracy and loss. Validation: 20/32 positives and 8/8 negatives.</aside></section>
+<section id="08-dpo"><h2>DPO learns from output preferences</h2>
+<p>For the same passage, prefer the gold TSV over a wrong answer.</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Operator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preferred: voltage is at most 3.6 V</td>
+<td>≤</td>
+</tr>
+<tr>
+<td>Rejected: reversed bound</td>
+<td>≥</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Frozen reference: the selected SFT model.</li>
+<li>135 pairs: 5 sampled SFT errors, 130 constructed errors.</li>
+<li>Epoch 2 selected: 31/40 validation, zero invalid outputs.</li>
+</ul>
+<p class="goal-statement">Validation improves from <strong class="goal-highlight">70.0% to 77.5%</strong>.</p><aside class="notes">Sources: report/report.docx, sections 3.4 and 6.2; notebooks/04_dpo_training.ipynb. Example is illustrative. Constructed rejected outputs change operators or add false requirements to negatives. All pairs come from training passages. DPO compares chosen/rejected log-probability differences relative to a frozen SFT reference; beta=0.1. Epoch 1: 30/40. Epoch 2: 31/40 without invalid outputs. Epoch 3: 31/40 with one invalid output. Preference data is mainly synthetic.</aside></section>
+<section id="09-metric"><h2>Every requirement must match</h2>
+<p>A passage is correct only when the complete output matches the annotation.</p>
+<ul>
+<li>Keep every bound, operator, unit, and condition.</li>
+<li>Normalize numbers, supported units, and text case.</li>
+<li>Ignore row order, but keep duplicate rows.</li>
+<li>Count missing rows and malformed TSV as wrong.</li>
+</ul>
+<p class="goal-statement">Dropping <strong class="goal-highlight">“at 25 °C”</strong> makes an otherwise correct bound fail.</p>
+
+<p class="small">Report overall, positive, and negative accuracy separately.</p><aside class="notes">Sources: report/report.docx, section 5.1; notebooks/05_final_evaluation.ipynb, parse_requirements and score_output. Parameters and conditions are lowercased; unit case remains meaningful. The declared scales cover V, A, s, Hz, and Pa and listed multiples. Exact-match compares full multisets of parsed rows. Request failures remain in denominators; zero occurred in the saved evaluation. Validation supports selection; it is not an untouched final test.</aside></section>
+<section id="10-test-results"><h2>DPO reaches 84.4% on test</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">Correct / 45</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Invalid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rules</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">62.2%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Untuned BART</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr>
+<td>SFT BART</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">77.8%</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td><strong>SFT + DPO</strong></td>
+<td style="text-align: right;"><strong>38</strong></td>
+<td style="text-align: right;"><strong>84.4%</strong></td>
+<td style="text-align: right;"><strong>2</strong></td>
+</tr>
+<tr>
+<td>API model</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">20.0%</td>
+<td style="text-align: right;">31</td>
+</tr>
+</tbody>
+</table>
+<p class="goal-statement">DPO adds <strong class="goal-highlight">6.7 percentage points</strong> over SFT.</p>
+
+<p class="small">API errors include 31 invalid TSV outputs. Simple formatting cleanup did not improve its score.</p><aside class="notes">Sources: report/report.docx, section 6.3; saved test and formatting results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. Test contains 45 selected passages from three held-out families. API model configured as gpt-6-luna. API and BART instructions and output limits differ; this result does not establish stronger general extraction ability than the API model. SFT and DPO each get all nine negatives correct.</aside></section>
+<section id="11-paired-errors"><h2>Three test errors corrected</h2>
+<table>
+<thead>
+<tr>
+<th>SFT and DPO outcome</th>
+<th style="text-align: right;">Passages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both correct</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr>
+<td>Corrected by DPO</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Regression after DPO</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Both wrong</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corrected example:</strong> both temperature bounds retain their condition.</p>
+<p><strong>Remaining error:</strong> a supply-ripple condition becomes a broken extra line.</p>
+<p class="goal-statement">All three gains come from <strong class="goal-highlight">positive passages</strong>.</p><aside class="notes">Source: notebooks/06_analysis.ipynb, saved paired_counts and show_case outputs. Corrected case: test-006-f0f7c433d7, operating temperature bounds -40 and 85 °C with condition “Pressure sensor operational range; full supply-voltage range”. Remaining case: test-000-dd5696006f, supply ripple ≤ 50 mVpp should qualify VDD bounds; DPO emits malformed multiline TSV. SFT positive exact match 26/36; DPO 29/36. These inspected cases are not a completed human error taxonomy. Zero observed regressions does not establish statistical significance.</aside></section>
+<section id="13-limitations"><h2>Limits of the evidence</h2>
+<ul>
+<li>Only 45 test passages from three device families.</li>
+<li>Annotation corrections still need confirmation.</li>
+<li>Most DPO rejected answers are constructed errors.</li>
+<li>No continued-SFT control to isolate the DPO objective.</li>
+<li>Manual error review is incomplete: 0/115 rows reviewed.</li>
+<li>API and BART use different prompts and output limits.</li>
+</ul>
+<p class="goal-statement">The gain supports this experiment. <strong class="goal-highlight">Broader robustness remains unproven.</strong></p><aside class="notes">Sources: report/report.docx; data/annotation_notes.md; notebooks/04_dpo_training.ipynb and 06_analysis.ipynb. The 115 rows are incorrect method/passage combinations across all five methods, not 115 unique test passages. Without a continued-SFT control the comparison measures the complete added preference-training stage. The report marks results analysis complete, but the saved manual worksheet is unreviewed.</aside></section>
+<section id="14-conclusion"><h2>What the project shows</h2>
+<ul>
+<li>SFT enables structured extraction: 35/45 test passages correct.</li>
+<li>Adding DPO raises this to 38/45.</li>
+<li>All three additional correct answers are positive passages.</li>
+</ul>
+<p class="goal-statement">The added DPO stage improves test accuracy by <strong class="goal-highlight">6.7 percentage points</strong>.</p>
+
+<p><strong>Next:</strong> confirm annotations, review errors, and add a continued-SFT control.</p>
+<p class="small">Longer-term goal: documentation assistance inside embedded IDEs.</p><aside class="notes">Sources: report/report.docx and saved results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. IDE assistance is a future application, not implemented deployment. More device families and completed manual error review would improve the evidence. The principal empirical comparison is SFT against the complete added DPO stage.</aside></section>
+<section id="15-references"><h2>References</h2>
+<p class="small"></p>
+
+<p class="small"><strong>Lewis et al. (2020).</strong> BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension. <em>ACL</em>.</p>
+
+<p class="small"><strong>Rafailov et al. (2023).</strong> Direct Preference Optimization: Your Language Model is Secretly a Reward Model. <em>NeurIPS</em>.</p>
+
+<p class="small"><strong>Qi et al. (2024).</strong> ADELIE: Aligning Large Language Models on Information Extraction. <em>EMNLP</em>.</p>
+
+<p class="small"><strong>Lu et al. (2022).</strong> Unified Structure Generation for Universal Information Extraction. <em>ACL</em>.</p>
+
+<p class="small"><strong>Huguet Cabot and Navigli (2021).</strong> REBEL: Relation Extraction By End-to-end Language Generation. <em>Findings of EMNLP</em>.</p>
+
+<p class="small"><strong>Project evidence:</strong> report/report.docx and notebooks 02, 04–06.</p><aside class="notes">Bibliographic details follow the project report. BART supports the base-model choice; DPO supplies the preference objective; ADELIE motivates information-extraction alignment; UIE and REBEL provide text-to-structure context. Additional domain references appear in the full report. Project repository: https://github.com/vet3whale/nlp_project .</aside></section>
 </div></div>
 <script src="assets/vendor/reveal.js"></script>
 <script>
