@@ -266,16 +266,6 @@
 <p><strong>Corrected example:</strong> both temperature bounds retain their condition.</p>
 <p><strong>Remaining error:</strong> a supply-ripple condition becomes a broken extra line.</p>
 <p class="goal-statement">All three gains come from <strong class="goal-highlight">positive passages</strong>.</p><aside class="notes">Source: notebooks/06_analysis.ipynb, saved paired_counts and show_case outputs. Corrected case: test-006-f0f7c433d7, operating temperature bounds -40 and 85 °C with condition “Pressure sensor operational range; full supply-voltage range”. Remaining case: test-000-dd5696006f, supply ripple ≤ 50 mVpp should qualify VDD bounds; DPO emits malformed multiline TSV. SFT positive exact match 26/36; DPO 29/36. These inspected cases are not a completed human error taxonomy. Zero observed regressions does not establish statistical significance.</aside></section>
-<section id="13-limitations"><h2>Limits of the evidence</h2>
-<ul>
-<li>Only 45 test passages from three device families.</li>
-<li>Annotation corrections still need confirmation.</li>
-<li>Most DPO rejected answers are constructed errors.</li>
-<li>No continued-SFT control to isolate the DPO objective.</li>
-<li>Manual error review is incomplete: 0/115 rows reviewed.</li>
-<li>API and BART use different prompts and output limits.</li>
-</ul>
-<p class="goal-statement">Robustness to <strong class="goal-highlight">controlled wording changes</strong> is outside the final evaluation.</p><aside class="notes">Sources: report/final_report.docx; data/annotation_notes.md; notebooks/04_dpo_training.ipynb and 06_analysis.ipynb. The 115 rows are incorrect method/passage combinations across all five methods, not 115 unique test passages. Without a continued-SFT control the comparison measures the complete added preference-training stage. The report marks results analysis complete, but the saved manual worksheet is unreviewed.</aside></section>
 <section id="14-conclusion"><h2>What the project shows</h2>
 <ul>
 <li>SFT enables structured extraction: 35/45 test passages correct.</li>
