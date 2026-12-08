@@ -11,4 +11,4 @@
 <p class="small">Longer-term goal: documentation assistance inside embedded IDEs.</p>
 
 <!-- notes -->
-Sources: report/report.docx and saved results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. IDE assistance is a future application, not implemented deployment. More device families and completed manual error review would improve the evidence. The principal empirical comparison is SFT against the complete added DPO stage.
+Sources: report/final_report.docx and saved results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. IDE assistance is a future application, not implemented deployment. More device families and completed manual error review would improve the evidence. The principal empirical comparison is SFT against the complete added DPO stage.

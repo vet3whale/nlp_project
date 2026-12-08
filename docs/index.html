@@ -13,7 +13,7 @@
 <section id="01-title"><h1>Extracting Requirements from Hardware Datasheets</h1>
 <p class="subtitle">Numerical limits and their conditions<br>with SFT and DPO</p>
 
-<p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p><aside class="notes">Sources: report/report.docx, sections 1 and 3. This is passage-to-structure extraction. Full PDF understanding and IDE integration are not implemented.</aside></section>
+<p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p><aside class="notes">Sources: report/final_report.docx, sections 1 and 3. This is passage-to-structure extraction. Full PDF understanding and IDE integration are not implemented.</aside></section>
 <section id="02-problem"><h2>A number alone is not enough</h2>
 <p>Hardware settings depend on both the limit and when it applies.</p>
 <table>
@@ -38,7 +38,7 @@
 </tr>
 </tbody>
 </table>
-<p class="goal-statement">Preserve the <strong class="goal-highlight">comparison</strong> and the <strong class="goal-highlight">condition</strong>.</p><aside class="notes">Source: report/report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.</aside></section>
+<p class="goal-statement">Preserve the <strong class="goal-highlight">comparison</strong> and the <strong class="goal-highlight">condition</strong>.</p><aside class="notes">Source: report/final_report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.</aside></section>
 <section id="03-task"><h2>The extraction task</h2>
 <blockquote>
 <p>Supply voltage must be between 1.8 V and 5.5 V at 25 °C.</p>
@@ -71,7 +71,7 @@
 </tbody>
 </table>
 <p>A range produces <strong class="goal-highlight">two rows</strong>. No requirement produces only the header.</p>
-<p class="small">JSON stores annotations. The model generates TSV.</p><aside class="notes">Illustrative example. Sources: report/report.docx, section 2; notebooks/05_final_evaluation.ipynb, serialize_requirements. Actual TSV operators are ASCII &gt;= and &lt;=. Null conditions become an empty fifth field.</aside></section>
+<p class="small">JSON stores annotations. The model generates TSV.</p><aside class="notes">Illustrative example. Sources: report/final_report.docx, section 2; notebooks/05_final_evaluation.ipynb, serialize_requirements. Actual TSV operators are ASCII &gt;= and &lt;=. Null conditions become an empty fifth field.</aside></section>
 <section id="04-question"><h2>Research question</h2>
 <p class="goal-statement">From a <strong class="goal-highlight">generalist model</strong> to a <strong class="goal-highlight">task-specific specialist</strong>.</p>
 
@@ -82,7 +82,7 @@
 <li><strong>SFT is the main fine-tuning stage:</strong> learn from passages and gold outputs.</li>
 <li><strong>Inspired by ADELIE (Qi et al., 2024):</strong> explore whether adding DPO improves the SFT model.</li>
 </ul>
-<p class="small">Compare <strong class="goal-highlight">SFT</strong> with <strong class="goal-highlight">SFT + DPO</strong>.</p><aside class="notes">Sources: report/report.docx, sections 1 and 3; notebooks/02_finetuning.ipynb and 04_dpo_training.ipynb. Generalist refers to BART-base&#x27;s broad pretraining, not an instruction-following chat model. SFT is the main adaptation stage. ADELIE (Qi et al., 2024) motivates exploring the additional preference-training stage for information extraction. This project adapts that idea to BART and a narrow datasheet schema; it is not a reproduction of ADELIE. The experiment compares SFT with the complete added DPO stage, without a continued-SFT control.</aside></section>
+<p class="small">Compare <strong class="goal-highlight">SFT</strong> with <strong class="goal-highlight">SFT + DPO</strong>.</p><aside class="notes">Sources: report/final_report.docx, sections 1 and 3; notebooks/02_finetuning.ipynb and 04_dpo_training.ipynb. Generalist refers to BART-base&#x27;s broad pretraining, not an instruction-following chat model. SFT is the main adaptation stage. ADELIE (Qi et al., 2024) motivates exploring the additional preference-training stage for information extraction. This project adapts that idea to BART and a narrow datasheet schema; it is not a reproduction of ADELIE. The experiment compares SFT with the complete added DPO stage, without a continued-SFT control.</aside></section>
 <section id="05-data"><h2>220 passages from 12 datasheets</h2>
 <p>PyMuPDF extraction, passage selection, and annotation.</p>
 <table>
@@ -122,7 +122,7 @@
 <p><strong>Each device family stays in one split.</strong></p>
 <p class="small">Include operating and stress bounds with their context. Exclude typical-only values and ESD qualification ratings.</p>
 
-<p class="small">Test families: BME280, FDC1004, SHT31.</p><aside class="notes">Sources: report/report.docx, section 2; data/splits; data/annotation_notes.md; README.md. Totals: 177 positive and 43 negative passages. The original 100 examples were user-reviewed; additional annotations and later corrections still require confirmation. Evaluation starts with selected passages, not raw PDF files.</aside></section>
+<p class="small">Test families: BME280, FDC1004, SHT31.</p><aside class="notes">Sources: report/final_report.docx, section 2; data/splits; data/annotation_notes.md; README.md. Totals: 177 positive and 43 negative passages. The original 100 examples were user-reviewed; additional annotations and later corrections still require confirmation. Evaluation starts with selected passages, not raw PDF files.</aside></section>
 <section id="07-sft"><h2>SFT learns the target output</h2>
 <p>Train on a passage and its gold TSV, one token at a time.</p>
 <ul>
@@ -152,7 +152,7 @@
 </tr>
 </tbody>
 </table>
-<p class="goal-statement"><strong class="goal-highlight">Zero invalid validation outputs</strong>, but 12 extraction errors remain.</p><aside class="notes">Sources: report/report.docx, section 6.1; notebooks/02_finetuning.ipynb. Selected export bart-selected-20261201T030635Z from sweep_runs/lr9e-05_ep20/checkpoint-255. The 20 epochs are the configured budget, not a claim that the selected checkpoint is the final epoch. Within runs, checkpoint selection uses validation loss; runs rank by validation exact match, then positive accuracy and loss. Validation: 20/32 positives and 8/8 negatives.</aside></section>
+<p class="goal-statement"><strong class="goal-highlight">Zero invalid validation outputs</strong>, but 12 extraction errors remain.</p><aside class="notes">Sources: report/final_report.docx, section 6.1; notebooks/02_finetuning.ipynb. Selected export bart-selected-20261201T030635Z from sweep_runs/lr9e-05_ep20/checkpoint-255. The 20 epochs are the configured budget, not a claim that the selected checkpoint is the final epoch. Within runs, checkpoint selection uses validation loss; runs rank by validation exact match, then positive accuracy and loss. Validation: 20/32 positives and 8/8 negatives.</aside></section>
 <section id="08-dpo"><h2>DPO learns from output preferences</h2>
 <p>For the same passage, prefer the gold TSV over a wrong answer.</p>
 <table>
@@ -178,7 +178,7 @@
 <li>135 pairs: 5 sampled SFT errors, 130 constructed errors.</li>
 <li>Epoch 2 selected: 31/40 validation, zero invalid outputs.</li>
 </ul>
-<p class="goal-statement">Validation improves from <strong class="goal-highlight">70.0% to 77.5%</strong>.</p><aside class="notes">Sources: report/report.docx, sections 3.4 and 6.2; notebooks/04_dpo_training.ipynb. Example is illustrative. Constructed rejected outputs change operators or add false requirements to negatives. All pairs come from training passages. DPO compares chosen/rejected log-probability differences relative to a frozen SFT reference; beta=0.1. Epoch 1: 30/40. Epoch 2: 31/40 without invalid outputs. Epoch 3: 31/40 with one invalid output. Preference data is mainly synthetic.</aside></section>
+<p class="goal-statement">Validation improves from <strong class="goal-highlight">70.0% to 77.5%</strong>.</p><aside class="notes">Sources: report/final_report.docx, sections 3.4 and 6.2; notebooks/04_dpo_training.ipynb. Example is illustrative. Constructed rejected outputs change operators or add false requirements to negatives. All pairs come from training passages. DPO compares chosen/rejected log-probability differences relative to a frozen SFT reference; beta=0.1. Epoch 1: 30/40. Epoch 2: 31/40 without invalid outputs. Epoch 3: 31/40 with one invalid output. Preference data is mainly synthetic.</aside></section>
 <section id="09-metric"><h2>Every requirement must match</h2>
 <p>A passage is correct only when the complete output matches the annotation.</p>
 <ul>
@@ -189,7 +189,7 @@
 </ul>
 <p class="goal-statement">Dropping <strong class="goal-highlight">“at 25 °C”</strong> makes an otherwise correct bound fail.</p>
 
-<p class="small">Report overall, positive, and negative accuracy separately.</p><aside class="notes">Sources: report/report.docx, section 5.1; notebooks/05_final_evaluation.ipynb, parse_requirements and score_output. Parameters and conditions are lowercased; unit case remains meaningful. The declared scales cover V, A, s, Hz, and Pa and listed multiples. Exact-match compares full multisets of parsed rows. Request failures remain in denominators; zero occurred in the saved evaluation. Validation supports selection; it is not an untouched final test.</aside></section>
+<p class="small">Report overall, positive, and negative accuracy separately.</p><aside class="notes">Sources: report/final_report.docx, section 5.1; notebooks/05_final_evaluation.ipynb, parse_requirements and score_output. Parameters and conditions are lowercased; unit case remains meaningful. The declared scales cover V, A, s, Hz, and Pa and listed multiples. Exact-match compares full multisets of parsed rows. Request failures remain in denominators; zero occurred in the saved evaluation. Validation supports selection; it is not an untouched final test.</aside></section>
 <section id="10-test-results"><h2>DPO reaches 84.4% on test</h2>
 <table>
 <thead>
@@ -235,7 +235,7 @@
 </table>
 <p class="goal-statement">DPO adds <strong class="goal-highlight">6.7 percentage points</strong> over SFT.</p>
 
-<p class="small">API errors include 31 invalid TSV outputs. Simple formatting cleanup did not improve its score.</p><aside class="notes">Sources: report/report.docx, section 6.3; saved test and formatting results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. Test contains 45 selected passages from three held-out families. API model configured as gpt-6-luna. API and BART instructions and output limits differ; this result does not establish stronger general extraction ability than the API model. SFT and DPO each get all nine negatives correct.</aside></section>
+<p class="small">API errors include 31 invalid TSV outputs. Simple formatting cleanup did not improve its score.</p><aside class="notes">Sources: report/final_report.docx, section 6.3; saved test and formatting results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. Test contains 45 selected passages from three held-out families. API model configured as gpt-6-luna. API and BART instructions and output limits differ; this result does not establish stronger general extraction ability than the API model. SFT and DPO each get all nine negatives correct.</aside></section>
 <section id="11-paired-errors"><h2>Three test errors corrected</h2>
 <table>
 <thead>
@@ -275,7 +275,7 @@
 <li>Manual error review is incomplete: 0/115 rows reviewed.</li>
 <li>API and BART use different prompts and output limits.</li>
 </ul>
-<p class="goal-statement">The gain supports this experiment. <strong class="goal-highlight">Broader robustness remains unproven.</strong></p><aside class="notes">Sources: report/report.docx; data/annotation_notes.md; notebooks/04_dpo_training.ipynb and 06_analysis.ipynb. The 115 rows are incorrect method/passage combinations across all five methods, not 115 unique test passages. Without a continued-SFT control the comparison measures the complete added preference-training stage. The report marks results analysis complete, but the saved manual worksheet is unreviewed.</aside></section>
+<p class="goal-statement">Robustness to <strong class="goal-highlight">controlled wording changes</strong> is outside the final evaluation.</p><aside class="notes">Sources: report/final_report.docx; data/annotation_notes.md; notebooks/04_dpo_training.ipynb and 06_analysis.ipynb. The 115 rows are incorrect method/passage combinations across all five methods, not 115 unique test passages. Without a continued-SFT control the comparison measures the complete added preference-training stage. The report marks results analysis complete, but the saved manual worksheet is unreviewed.</aside></section>
 <section id="14-conclusion"><h2>What the project shows</h2>
 <ul>
 <li>SFT enables structured extraction: 35/45 test passages correct.</li>
@@ -285,7 +285,7 @@
 <p class="goal-statement">The added DPO stage improves test accuracy by <strong class="goal-highlight">6.7 percentage points</strong>.</p>
 
 <p><strong>Next:</strong> confirm annotations, review errors, and add a continued-SFT control.</p>
-<p class="small">Longer-term goal: documentation assistance inside embedded IDEs.</p><aside class="notes">Sources: report/report.docx and saved results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. IDE assistance is a future application, not implemented deployment. More device families and completed manual error review would improve the evidence. The principal empirical comparison is SFT against the complete added DPO stage.</aside></section>
+<p class="small">Longer-term goal: documentation assistance inside embedded IDEs.</p><aside class="notes">Sources: report/final_report.docx and saved results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. IDE assistance is a future application, not implemented deployment. More device families and completed manual error review would improve the evidence. The principal empirical comparison is SFT against the complete added DPO stage.</aside></section>
 <section id="15-references"><h2>References</h2>
 <p class="small"></p>
 
@@ -299,7 +299,7 @@
 
 <p class="small"><strong>Huguet Cabot and Navigli (2021).</strong> REBEL: Relation Extraction By End-to-end Language Generation. <em>Findings of EMNLP</em>.</p>
 
-<p class="small"><strong>Project evidence:</strong> report/report.docx and notebooks 02, 04–06.</p><aside class="notes">Bibliographic details follow the project report. BART supports the base-model choice; DPO supplies the preference objective; ADELIE motivates information-extraction alignment; UIE and REBEL provide text-to-structure context. Additional domain references appear in the full report. Project repository: https://github.com/vet3whale/nlp_project .</aside></section>
+<p class="small"><strong>Project evidence:</strong> report/final_report.docx and notebooks 02, 04–06.</p><aside class="notes">Bibliographic details follow the project report. BART supports the base-model choice; DPO supplies the preference objective; ADELIE motivates information-extraction alignment; UIE and REBEL provide text-to-structure context. Additional domain references appear in the full report. Project repository: https://github.com/vet3whale/nlp_project .</aside></section>
 </div></div>
 <script src="assets/vendor/reveal.js"></script>
 <script>

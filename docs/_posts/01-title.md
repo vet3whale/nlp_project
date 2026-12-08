@@ -5,4 +5,4 @@
 <p class="subtitle"><strong>Karthikeyan Vetrivel</strong><br>CMPS 6730 · Natural Language Processing</p>
 
 <!-- notes -->
-Sources: report/report.docx, sections 1 and 3. This is passage-to-structure extraction. Full PDF understanding and IDE integration are not implemented.
+Sources: report/final_report.docx, sections 1 and 3. This is passage-to-structure extraction. Full PDF understanding and IDE integration are not implemented.

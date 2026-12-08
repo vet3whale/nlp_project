@@ -15,4 +15,4 @@ PyMuPDF extraction, passage selection, and annotation.
 <p class="small">Test families: BME280, FDC1004, SHT31.</p>
 
 <!-- notes -->
-Sources: report/report.docx, section 2; data/splits; data/annotation_notes.md; README.md. Totals: 177 positive and 43 negative passages. The original 100 examples were user-reviewed; additional annotations and later corrections still require confirmation. Evaluation starts with selected passages, not raw PDF files.
+Sources: report/final_report.docx, section 2; data/splits; data/annotation_notes.md; README.md. Totals: 177 positive and 43 negative passages. The original 100 examples were user-reviewed; additional annotations and later corrections still require confirmation. Evaluation starts with selected passages, not raw PDF files.

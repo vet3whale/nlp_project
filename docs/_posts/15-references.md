@@ -12,7 +12,7 @@
 
 <p class="small"><strong>Huguet Cabot and Navigli (2021).</strong> REBEL: Relation Extraction By End-to-end Language Generation. <em>Findings of EMNLP</em>.</p>
 
-<p class="small"><strong>Project evidence:</strong> report/report.docx and notebooks 02, 04–06.</p>
+<p class="small"><strong>Project evidence:</strong> report/final_report.docx and notebooks 02, 04–06.</p>
 
 <!-- notes -->
 Bibliographic details follow the project report. BART supports the base-model choice; DPO supplies the preference objective; ADELIE motivates information-extraction alignment; UIE and REBEL provide text-to-structure context. Additional domain references appear in the full report. Project repository: https://github.com/vet3whale/nlp_project .

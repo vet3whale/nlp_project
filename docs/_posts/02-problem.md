@@ -11,4 +11,4 @@ Hardware settings depend on both the limit and when it applies.
 <p class="goal-statement">Preserve the <strong class="goal-highlight">comparison</strong> and the <strong class="goal-highlight">condition</strong>.</p>
 
 <!-- notes -->
-Source: report/report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.
+Source: report/final_report.docx, Problem Overview. These are illustrative wording examples, not specifications attributed to a device. Motivation comes from embedded hardware configuration and debugging.

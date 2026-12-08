@@ -12,4 +12,4 @@ A range produces <strong class="goal-highlight">two rows</strong>. No requiremen
 <p class="small">JSON stores annotations. The model generates TSV.</p>
 
 <!-- notes -->
-Illustrative example. Sources: report/report.docx, section 2; notebooks/05_final_evaluation.ipynb, serialize_requirements. Actual TSV operators are ASCII >= and <=. Null conditions become an empty fifth field.
+Illustrative example. Sources: report/final_report.docx, section 2; notebooks/05_final_evaluation.ipynb, serialize_requirements. Actual TSV operators are ASCII >= and <=. Null conditions become an empty fifth field.

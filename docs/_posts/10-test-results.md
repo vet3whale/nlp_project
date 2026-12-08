@@ -13,4 +13,4 @@
 <p class="small">API errors include 31 invalid TSV outputs. Simple formatting cleanup did not improve its score.</p>
 
 <!-- notes -->
-Sources: report/report.docx, section 6.3; saved test and formatting results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. Test contains 45 selected passages from three held-out families. API model configured as gpt-6-luna. API and BART instructions and output limits differ; this result does not establish stronger general extraction ability than the API model. SFT and DPO each get all nine negatives correct.
+Sources: report/final_report.docx, section 6.3; saved test and formatting results in notebooks/05_final_evaluation.ipynb and 06_analysis.ipynb. Test contains 45 selected passages from three held-out families. API model configured as gpt-6-luna. API and BART instructions and output limits differ; this result does not establish stronger general extraction ability than the API model. SFT and DPO each get all nine negatives correct.
